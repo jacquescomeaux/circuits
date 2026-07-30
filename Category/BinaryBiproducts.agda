@@ -31,13 +31,11 @@ record BinaryBiproducts : Set (levelOfTerm 𝒞) where
   _⊕_ : Obj → Obj → Obj
   A ⊕ B = Biproduct.A⊕B (biproduct {A} {B})
 
-  private
+  binaryProducts : BinaryProducts
+  binaryProducts = record { product = Biproduct⇒Product biproduct }
 
-    binaryProducts : BinaryProducts
-    binaryProducts = record { product = Biproduct⇒Product biproduct }
-
-    binaryCoproducts : BinaryCoproducts
-    binaryCoproducts = record { coproduct = Biproduct⇒Coproduct biproduct }
+  binaryCoproducts : BinaryCoproducts
+  binaryCoproducts = record { coproduct = Biproduct⇒Coproduct biproduct }
 
   open BinaryProducts binaryProducts public
     hiding (_×_)
@@ -275,6 +273,12 @@ record BinaryBiproducts : Set (levelOfTerm 𝒞) where
       f ∘ ∇       ≈⟨ ⇒∇ ⟩
       ∇ ∘ f +₁ f  ≈⟨ refl⟩∘⟨ ×₁-+₁ f f ⟨
       ∇ ∘ f ×₁ f  ∎
+
+  ∇∘×₁ : {A B C : Obj} {f : A ⇒ C} {g : B ⇒ C} → ∇ ∘ f ×₁ g ≈ [ f , g ]
+  ∇∘×₁ {f = f} {g} = begin
+      ∇ ∘ f ×₁ g  ≈⟨ refl⟩∘⟨ ×₁-+₁ f g ⟩
+      ∇ ∘ f +₁ g  ≈⟨ ∇∘+₁ ⟩
+      [ f , g ]   ∎
 
   ×₁∘first : {A B C D E : Obj} {f : B ⇒ C} {g : D ⇒ E} {h : A ⇒ B} → (f ×₁ g) ∘ first h ≈ (f ∘ h) ×₁ g
   ×₁∘first = ×₁∘×₁ ○ ×₁-cong₂ Equiv.refl identityʳ
