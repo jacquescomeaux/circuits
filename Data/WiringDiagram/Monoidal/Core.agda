@@ -483,6 +483,8 @@ module Directed where
 
   open Morphism DWD using (_≅_)
 
+  -- Monoidal product bifunctor
+
   -⊞- : Bifunctor DWD DWD DWD
   -⊞- = record
       { F₀ = uncurry′ _⊞_
@@ -491,6 +493,8 @@ module Directed where
       ; homomorphism = ⊞-homo
       ; F-resp-≈ = uncurry′ ⊞-resp-≈-⧈
       }
+
+  -- Structure isomorphisms
 
   unitorˡ : {X : Box} → 𝟘-□ ⊞ X ≅ X
   unitorˡ {X} = record
@@ -532,6 +536,8 @@ module Balanced where
 
   open Morphism BWD using (_≅_)
 
+  -- Monoidal product bifunctor
+
   -⊞- : Bifunctor BWD BWD BWD
   -⊞- = record
       { F₀ = uncurry′ _⊕_
@@ -540,6 +546,8 @@ module Balanced where
       ; homomorphism = ⊞-homo
       ; F-resp-≈ = uncurry′ ⊞-resp-≈-⧈
       }
+
+  -- Structure isomorphisms
 
   unitorˡ : {X : Obj} → 𝟘 ⊕ X ≅ X
   unitorˡ {X} = record
