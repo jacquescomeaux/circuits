@@ -7,7 +7,7 @@ open import Category.KaroubiComplete using (KaroubiComplete)
 open import Data.WiringDiagram.Balanced using (BWD)
 open import Level using (Level)
 
-module Data.WiringDiagram.Looped
+module Data.WiringDiagram.Looped.Core
     {o ℓ e o′ ℓ′ e′ : Level}
     {𝒞 : Category o ℓ e}
     {𝒟 : Category o′ ℓ′ e′}
@@ -23,7 +23,7 @@ import Categories.Morphism.Reasoning as ⇒-Reasoning
 
 open import Categories.Category using (Category)
 open import Categories.Functor.Properties using ([_]-resp-∘)
-open import Category.Dagger.2-Poset using (Dagger-2-Poset; dagger-2-poset; Maps; Map)
+open import Category.Dagger.2-Poset using (Dagger-2-Poset; Maps; Map)
 open import Data.WiringDiagram.Balanced S′ using (Include; Push; Pull)
 open import Data.WiringDiagram.Core S′ using (loop; id-⧈; _□_)
 open import Data.WiringDiagram.Equalities S using (loop∘loop; loop∘push∘loop; loop∘pull∘loop)
@@ -66,11 +66,14 @@ module _ (A : 𝒞.Obj) where
   l∘forget : L 𝒟.∘ forget 𝒟.≈ forget
   l∘forget = section-absorb
 
+  l∘l : L 𝒟.∘ L 𝒟.≈ L
+  l∘l = [ F ]-resp-∘ loop∘loop
+
 module Push = Functor Push
 module Pull = Functor Pull
 
 S-≤ : Dagger-2-Poset
-S-≤ = dagger-2-poset S
+S-≤ = S.dagger-2-poset
 
 Merge : Functor (Maps S-≤) 𝒟
 Merge = record
