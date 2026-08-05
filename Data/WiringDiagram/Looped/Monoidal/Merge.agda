@@ -2,29 +2,30 @@
 {-# OPTIONS --lossy-unification #-}
 
 open import Categories.Category using (Category)
-open import Categories.Category.Monoidal.Bundle using (MonoidalCategory)
+open import Categories.Category.Monoidal.Bundle using (MonoidalCategory; SymmetricMonoidalCategory)
 open import Categories.Functor using (Functor; _∘F_)
 open import Categories.Functor.Monoidal using (StrongMonoidalFunctor; MonoidalFunctor; IsMonoidalFunctor)
+open import Categories.Functor.Monoidal.Symmetric using (module Lax)
 open import Category.Dagger.2-Poset using (Map)
 open import Category.Dagger.Semiadditive using (IdempotentSemiadditiveDagger)
 open import Category.KaroubiComplete using (KaroubiComplete)
-open import Data.WiringDiagram.Monoidal using (BWD-MC)
+open import Data.WiringDiagram.Monoidal using (BWD-SMC)
 open import Level using (Level; suc; _⊔_)
 
-open MonoidalCategory using (U)
+open SymmetricMonoidalCategory using (U)
 
-module Data.WiringDiagram.Looped.Monoidal
+module Data.WiringDiagram.Looped.Monoidal.Merge
     {o ℓ e o′ ℓ′ e′ : Level}
     {𝒞 : Category o ℓ e}
-    {𝒟 : MonoidalCategory o′ ℓ′ e′}
+    {𝒟 : SymmetricMonoidalCategory o′ ℓ′ e′}
     {S : IdempotentSemiadditiveDagger 𝒞}
     (let module S = IdempotentSemiadditiveDagger S)
     (let S′ = S.semiadditiveDagger)
     (karoubiComplete : KaroubiComplete (U 𝒟))
-    (F : MonoidalFunctor (BWD-MC S′) 𝒟)
+    (F : Lax.SymmetricMonoidalFunctor (BWD-SMC S′) 𝒟)
   where
 
-module F = MonoidalFunctor F
+module F = Lax.SymmetricMonoidalFunctor F
 
 import Categories.Category.Monoidal.Reasoning as ⊗-Reasoning
 import Categories.Morphism.Reasoning as ⇒-Reasoning
@@ -33,23 +34,24 @@ open import Categories.Category.Product using (_⁂_)
 open import Categories.Functor.Properties using ([_]-resp-square)
 open import Categories.NaturalTransformation using (NaturalTransformation; ntHelper)
 open import Data.Product using (_,_)
-open import Data.WiringDiagram.Balanced S′ using (Include; Push; Pull)
+open import Data.WiringDiagram.Balanced S′ using (Include; Push)
 open import Data.WiringDiagram.Core S′ using (loop)
-open import Data.WiringDiagram.Equalities S using (loop∘loop; loop∘push∘loop; loop∘pull∘loop)
+open import Data.WiringDiagram.Equalities S using (loop∘loop; loop∘push∘loop)
 open import Data.WiringDiagram.Looped.Core {S = S} karoubiComplete F.F using (Merge; Looped; π; forget; L; π∘l; forget∘π; π∘forget; l∘forget; l∘l)
 open import Data.WiringDiagram.Monoidal S′ using (Push-MF; loop⊞loop; module BalancedPush)
 
-module BWD = BWD-MC S′
+module BWD = BWD-SMC S′
 module Merge = Functor Merge
 module Push = Functor Push
 module Push-MF = StrongMonoidalFunctor Push-MF
 module maps-MC = MonoidalCategory S.maps-MC
+module maps-SMC = SymmetricMonoidalCategory S.maps-SMC
 module S-MC = MonoidalCategory S.monoidalCategory
 module 𝒞 = Category 𝒞
-module 𝒟 = MonoidalCategory 𝒟
+module 𝒟 = SymmetricMonoidalCategory 𝒟
 
 open BWD using () renaming (_∘_ to _∘′_; _⊗₁_ to _⊞₁_)
-open BalancedPush using (Push-⊞₁; Push-assoc; Push-π₂; Push-π₁)
+open BalancedPush using (Push-⊞₁; Push-assoc; Push-π₂; Push-π₁; Push-swap)
 open Map using (map; entire)
 open maps-MC using () renaming (_⊗₁_ to _⊗₁′_)
 open 𝒟 using (_⇒_; _∘_; id; _≈_; _⊗₀_; _⊗₁_)
@@ -58,12 +60,12 @@ open S using (_⊕_; _×₁_)
 ε : 𝒟.unit ⇒ Looped maps-MC.unit
 ε = π maps-MC.unit ∘ F.ε
 
-η : (X Y : 𝒞.Obj) → Looped X ⊗₀ Looped Y ⇒ Looped (X maps-MC.⊗₀ Y)
-η X Y = π (X maps-MC.⊗₀ Y) ∘ F.⊗-homo.η (X , Y) ∘ forget X ⊗₁ forget Y
+η : (X Y : 𝒞.Obj) → Looped X ⊗₀ Looped Y ⇒ Looped (X ⊕ Y)
+η X Y = π (X ⊕ Y) ∘ F.⊗-homo.η (X , Y) ∘ forget X ⊗₁ forget Y
 
 private module Shorthands where
 
-  φ : {X Y : 𝒞.Obj} → F.₀ X ⊗₀ F.₀ Y ⇒ F.₀ (X maps-MC.⊗₀ Y)
+  φ : {X Y : 𝒞.Obj} → F.₀ X ⊗₀ F.₀ Y ⇒ F.₀ (X ⊕ Y)
   φ {X} {Y} = F.⊗-homo.η (X , Y)
 
   fo : {X : 𝒞.Obj} → Looped X ⇒ F.₀ X
@@ -79,7 +81,7 @@ comm
     : {X X′ Y Y′ : 𝒞.Obj}
       (f : X maps-MC.⇒ X′)
       (g : Y maps-MC.⇒ Y′)
-    → η X′ Y′ ∘ Merge.₁ f ⊗₁ Merge.₁ g 𝒟.≈ Merge.₁ (f maps-MC.⊗₁ g) ∘ η X Y
+    → η X′ Y′ ∘ Merge.₁ f ⊗₁ Merge.₁ g ≈ Merge.₁ (f ⊗₁′ g) ∘ η X Y
 comm {X} {X′} {Y} {Y′} f g = begin
     (π′ ∘ φ ∘ fo ⊗₁ fo) ∘ (π′ ∘ F.₁ (Push.₁ f′) ∘ fo) ⊗₁ (π′ ∘ F.₁ (Push.₁ g′) ∘ fo)  ≈⟨ pullʳ (pullʳ (sym ⊗-distrib-over-∘)) ⟩
     π′ ∘ φ ∘ (fo ∘ π X′ ∘ F.₁ (Push.₁ f′) ∘ fo) ⊗₁ (fo ∘ π Y′ ∘ F.₁ (Push.₁ g′) ∘ fo) ≈⟨ refl⟩∘⟨ refl⟩∘⟨ pullˡ (forget∘π X′) ⟩⊗⟨ pullˡ (forget∘π Y′) ⟩
@@ -198,7 +200,7 @@ unitaryʳ {X} = begin
     open ⇒-Reasoning 𝒟.U
     open 𝒟.Equiv
 
-Merge-IsMF : IsMonoidalFunctor S.maps-MC 𝒟 Merge
+Merge-IsMF : IsMonoidalFunctor S.maps-MC 𝒟.monoidalCategory Merge
 Merge-IsMF = record
     { ε = ε
     ; ⊗-homo = ⊗-homo
@@ -207,8 +209,34 @@ Merge-IsMF = record
     ; unitaryʳ = unitaryʳ
     }
 
-Merge-MF : MonoidalFunctor S.maps-MC 𝒟
+Merge-MF : MonoidalFunctor S.maps-MC 𝒟.monoidalCategory
 Merge-MF = record
     { F = Merge
     ; isMonoidal = Merge-IsMF
+    }
+
+braiding-compat : {X Y : 𝒞.Obj} → Merge.₁ (maps-SMC.braiding.⇒.η (X , Y)) ∘ η X Y ≈ η Y X ∘ 𝒟.braiding.⇒.η (Merge.₀ X , Merge.₀ Y)
+braiding-compat {X} {Y} = begin
+    (π′ ∘ F.₁ (Push.₁ S.swap) ∘ fo) ∘ (π′ ∘ φ ∘ fo ⊗₁ fo) ≈⟨ pullʳ (pullʳ (pullˡ (forget∘π (X ⊕ Y)))) ⟩
+    π′ ∘ F.₁ (Push.₁ S.swap) ∘ L′ ∘ φ ∘ fo ⊗₁ fo          ≈⟨ refl⟩∘⟨ pullˡ (sym F.homomorphism) ⟩
+    π′ ∘ F.₁ (Push.₁ S.swap ∘′ loop) ∘ φ ∘ fo ⊗₁ fo       ≈⟨ pushˡ (sym (π∘l (Y ⊕ X))) ⟩
+    π′ ∘ L′ ∘ F.₁ (Push.₁ S.swap ∘′ loop) ∘ φ ∘ fo ⊗₁ fo  ≈⟨ refl⟩∘⟨ extendʳ ([ F.F ]-resp-square (loop∘push∘loop S.swap (entire (maps-SMC.braiding.⇒.η _)))) ⟩
+    π′ ∘ L′ ∘ F.₁ (Push.₁ S.swap) ∘ φ ∘ fo ⊗₁ fo          ≈⟨ pullˡ (π∘l (Y ⊕ X)) ⟩
+    π′ ∘ F.₁ (Push.₁ S.swap) ∘ φ ∘ fo ⊗₁ fo               ≈⟨ refl⟩∘⟨ F.F-resp-≈ Push-swap ⟩∘⟨refl ⟩
+    π′ ∘ F.₁ (BWD.braiding.⇒.η _) ∘ φ ∘ fo ⊗₁ fo          ≈⟨ refl⟩∘⟨ extendʳ F.braiding-compat ⟩
+    π′ ∘ φ ∘ 𝒟.braiding.⇒.η _ ∘ fo ⊗₁ fo                  ≈⟨ pushʳ (pushʳ (𝒟.braiding.⇒.commute _)) ⟩
+    (π′ ∘ φ ∘ fo ⊗₁ fo) ∘ 𝒟.braiding.⇒.η _                ∎
+  where
+    open Shorthands
+    open ⊗-Reasoning 𝒟.monoidal
+    open ⇒-Reasoning 𝒟.U
+    open 𝒟.Equiv
+
+Merge-SMF : Lax.SymmetricMonoidalFunctor S.maps-SMC 𝒟
+Merge-SMF = record
+    { F = Merge
+    ; isBraidedMonoidal = record
+        { isMonoidal = Merge-IsMF
+        ; braiding-compat = braiding-compat
+        }
     }
