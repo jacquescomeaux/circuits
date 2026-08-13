@@ -10,7 +10,7 @@ module M = Monoid M
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 import Data.Vec.Relation.Binary.Pointwise.Inductive as PW
 
-open import Data.Matrix.Raw using (_ᵀ; _∷ₕ_; []ᵥ; _≑_; _∥_; []ᵥ-!; []ᵥ-∥; ∷ₕ-∥)
+open import Data.Matrix.Raw using (_ᵀ; _∷ₕ_; _∷ᵥ_; []ᵥ; _≑_; _∥_; []ᵥ-!; []ᵥ-∥; ∷ₕ-∥)
 open import Data.Matrix.Core M.setoid using (Matrix; _≋_)
 open import Data.Nat using (ℕ)
 open import Data.Vec using (Vec; replicate; zipWith)
@@ -54,11 +54,22 @@ opaque
 
   opaque
 
-    unfolding _∷ₕ_ ⟨ε⟩
+    unfolding ⟨ε⟩
 
-    ⟨ε⟩∷ₕ𝟎 : ⟨ε⟩ ∷ₕ 𝟎 {A} {B} ≡ 𝟎
-    ⟨ε⟩∷ₕ𝟎 {A} {zero} = ≡.refl
-    ⟨ε⟩∷ₕ𝟎 {A} {suc B} = ≡.cong (⟨ε⟩ ∷_) ⟨ε⟩∷ₕ𝟎
+    opaque
+
+      unfolding _∷ₕ_
+
+      ⟨ε⟩∷ₕ𝟎 : ⟨ε⟩ ∷ₕ 𝟎 {A} {B} ≡ 𝟎
+      ⟨ε⟩∷ₕ𝟎 {A} {zero} = ≡.refl
+      ⟨ε⟩∷ₕ𝟎 {A} {suc B} = ≡.cong (⟨ε⟩ ∷_) ⟨ε⟩∷ₕ𝟎
+
+    opaque
+
+      unfolding _∷ᵥ_
+
+      ⟨ε⟩∷ᵥ𝟎 : ⟨ε⟩ ∷ᵥ 𝟎 {A} {B} ≡ 𝟎
+      ⟨ε⟩∷ᵥ𝟎 {A} {B} = ≡.refl
 
 𝟎∥𝟎 : 𝟎 {A} {C} ∥ 𝟎 {B} {C} ≡ 𝟎
 𝟎∥𝟎 {zero} {C} rewrite []ᵥ-! (𝟎 {0} {C}) = []ᵥ-∥ 𝟎

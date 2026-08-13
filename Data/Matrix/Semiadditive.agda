@@ -269,10 +269,14 @@ Mat-Semiadditive = record
         }
     }
 
-open Semiadditive Mat-Semiadditive using (cartesian)
+open Semiadditive Mat-Semiadditive
+  using ()
+  renaming (cartesian to Mat-Cartesian) public
 
 Mat-CC : CartesianCategory 0ℓ c (c ⊔ ℓ)
 Mat-CC = record
     { U = Mat
-    ; cartesian = cartesian
+    ; cartesian = Mat-Cartesian
     }
+
+module Mat-CC = CartesianCategory Mat-CC
