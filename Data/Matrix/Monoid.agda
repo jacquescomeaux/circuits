@@ -10,7 +10,7 @@ module M = Monoid M
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 import Data.Vec.Relation.Binary.Pointwise.Inductive as PW
 
-open import Data.Matrix.Raw using (_ᵀ; _∷ₕ_; _∷ᵥ_; []ᵥ; _≑_; _∥_; []ᵥ-!; []ᵥ-∥; ∷ₕ-∥)
+open import Data.Matrix.Raw as Raw using (_ᵀ; _∷ₕ_; _∷ᵥ_; []ᵥ; _≑_; _∥_; []ᵥ-!; []ᵥ-∥; ∷ₕ-∥)
 open import Data.Matrix.Core M.setoid using (Matrix; _≋_)
 open import Data.Nat using (ℕ)
 open import Data.Vec using (Vec; replicate; zipWith)
@@ -28,14 +28,14 @@ private
 
 opaque
 
-  unfolding Matrix
+  unfolding Raw.Matrix
 
   𝟎 : Matrix A B
   𝟎 {A} {B} = replicate B ⟨ε⟩
 
   opaque
 
-    unfolding _ᵀ []ᵥ ⟨ε⟩
+    unfolding []ᵥ ⟨ε⟩
 
     𝟎ᵀ : 𝟎 ᵀ ≡ 𝟎 {A} {B}
     𝟎ᵀ {zero} = ≡.refl

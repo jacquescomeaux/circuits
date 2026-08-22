@@ -7,7 +7,7 @@ module Data.Matrix.Cast {c ℓ : Level} (S : Setoid c ℓ) where
 
 module S = Setoid S
 
-open import Data.Matrix.Raw using (_∥_; _≑_; _∷ₕ_; []ᵥ; []ᵥ-!; []ᵥ-∥; ∷ₕ-∥; head-∷-tailₕ; headₕ; tailₕ)
+open import Data.Matrix.Raw as Raw using (_∥_; _≑_; _∷ₕ_; []ᵥ; []ᵥ-!; []ᵥ-∥; ∷ₕ-∥; head-∷-tailₕ; headₕ; tailₕ)
 open import Data.Matrix.Core S using (Matrix; _≋_)
 open import Data.Nat using (ℕ; _+_)
 open import Data.Nat.Properties using (suc-injective; +-assoc)
@@ -25,7 +25,7 @@ private
 
 opaque
 
-  unfolding Matrix
+  unfolding Raw.Matrix
 
   cast₁ : .(A ≡ B) → Matrix A C → Matrix B C
   cast₁ eq = map (castVec eq)

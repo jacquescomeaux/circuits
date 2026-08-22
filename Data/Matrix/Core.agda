@@ -31,7 +31,8 @@ private
 
   module PW-≊ {n} = PW-≈ (Vectorₛ n)
 
-open Raw.FixedBase Carrier using (Matrix) public
+Matrix : ℕ → ℕ → Set c
+Matrix = Raw.Matrix Carrier
 
 opaque
 

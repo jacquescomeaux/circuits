@@ -95,7 +95,7 @@ resp = cong (Mat.₁ func)
 ⟨ε⟩-homo {A} = MonoidHomomorphism.ε-homo (MonEndo.mapₘ A (mk-⇒ +-monoidHomomorphism))
 
 opaque
-  unfolding I _ᵀ _∷ₕ_ Endo.mapₛ
+  unfolding I _∷ₕ_ Endo.mapₛ
   ident : {A : ℕ} → change (I R) MatS.≋ I S {A}
   ident {zero} = PW.[]
   ident {suc A} = (1#-homo PW.∷ ⟨ε⟩-homo) PW.∷ map-⟨ε⟩∷ₕI
