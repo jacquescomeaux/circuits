@@ -329,3 +329,15 @@ record BinaryBiproducts : Set (levelOfTerm 𝒞) where
       ⟨ π₁ ×₁ π₁ ∘ ⟨ ⟨ f , g ⟩ , ⟨ h , i ⟩ ⟩ , π₂ ×₁ π₂ ∘ ⟨ ⟨ f , g ⟩ , ⟨ h , i ⟩ ⟩ ⟩ ≈⟨ ⟨⟩-cong₂ ×₁∘⟨⟩ ×₁∘⟨⟩ ⟩
       ⟨ ⟨ π₁ ∘ ⟨ f , g ⟩ , π₁ ∘ ⟨ h , i ⟩ ⟩ , ⟨ π₂ ∘ ⟨ f , g ⟩ , π₂ ∘ ⟨ h , i ⟩ ⟩ ⟩   ≈⟨ ⟨⟩-cong₂ (⟨⟩-cong₂ project₁ project₁) (⟨⟩-cong₂ project₂ project₂) ⟩
       ⟨ ⟨ f , h ⟩ , ⟨ g , i ⟩ ⟩                                                       ∎
+
+  σ₂₃-⟨⟩-×₁
+      : {X Y A B : Obj}
+        {f : X ⇒ A}
+        {g : Y ⇒ B}
+        {h : X ⇒ A}
+        {i : Y ⇒ B}
+      → σ₂₃ ∘ ⟨ f ×₁ g , h ×₁ i ⟩ ≈ ⟨ f , h ⟩ ×₁ ⟨ g , i ⟩
+  σ₂₃-⟨⟩-×₁ {f = f} {g} {h} {i} = begin
+      σ₂₃ ∘ ⟨ f ×₁ g , h ×₁ i ⟩                     ≈⟨ σ₂₃-⟨⟩ ⟩
+      ⟨ ⟨ f ∘ π₁ , h ∘ π₁ ⟩ , ⟨ g ∘ π₂ , i ∘ π₂ ⟩ ⟩ ≈⟨ ⟨⟩-cong₂ ⟨⟩∘ ⟨⟩∘ ⟨
+      ⟨ ⟨ f , h ⟩ ∘ π₁ , ⟨ g , i ⟩ ∘ π₂ ⟩           ∎
