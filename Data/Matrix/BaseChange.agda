@@ -21,7 +21,7 @@ import Data.Matrix.Raw as MR
 import Data.Matrix.Semiadditive as MS
 import Data.Matrix.Transform as MT
 import Data.Vec.Relation.Binary.Pointwise.Inductive as PW
-import Data.Vector.Bisemimodule as VB
+import Data.Vector.Semiring as VS
 import Data.Vector.Core as VC
 import Data.Vector.Endofunctor.Monoid as MonEndo
 import Data.Vector.Endofunctor.Setoid as VecEndo
@@ -71,12 +71,12 @@ module MatS where
 module VecR where
   open VC R.setoid public
   open VM R.+-monoid public
-  open VB R public
+  open VS R public
 
 module VecS where
   open VC S.setoid public
   open VM S.+-monoid public
-  open VB S public
+  open VS S public
 
 change
     : {A B : ℕ}
@@ -92,7 +92,7 @@ resp
 resp = cong (Mat.₁ func)
 
 ⟨ε⟩-homo : {A : ℕ} → (map ⟦_⟧) VecR.⟨ε⟩ ≊ VecS.⟨ε⟩ {A}
-⟨ε⟩-homo {A} = MonoidHomomorphism.ε-homo (MonEndo.mapₘ A (mk-⇒ +-monoidHomomorphism))
+⟨ε⟩-homo {A} = MonoidHomomorphism.ε-homo (MonEndo.mapₘ A {M = R.+-monoid} {S.+-monoid} (mk-⇒ +-monoidHomomorphism))
 
 opaque
   unfolding I _∷ₕ_ Endo.mapₛ
@@ -124,26 +124,22 @@ opaque
     where
       open ≈-Reasoning (MatS.Matrixₛ A B)
 
-opaque
-  unfolding VecR._∙_
-  ⟦⟧-∙ : {n : ℕ} (V W : VecR.Vector n) → ⟦ V VecR.∙ W ⟧ S.≈ map ⟦_⟧ V VecS.∙ map ⟦_⟧ W
-  ⟦⟧-∙ {zero} [] [] = 0#-homo
-  ⟦⟧-∙ {suc n} (x ∷ V) (y ∷ W) = begin
-      ⟦ x VecR.R.* y VecR.R.+ V VecR.∙ W ⟧                  ≈⟨ +-homo (x VecR.R.* y) (V VecR.∙ W) ⟩
-      ⟦ x VecR.R.* y ⟧ S.+ ⟦ V VecR.∙ W ⟧                   ≈⟨ S.+-cong (*-homo x y) (⟦⟧-∙ V W) ⟩
-      ⟦ x ⟧ VecS.R.* ⟦ y ⟧ S.+ (map ⟦_⟧ V VecS.∙ map ⟦_⟧ W) ∎
-    where
-      open ≈-Reasoning S.setoid
+⟦⟧-∙ : {n : ℕ} (V W : VecR.Vector n) → ⟦ V VecR.∙ W ⟧ S.≈ map ⟦_⟧ V VecS.∙ map ⟦_⟧ W
+⟦⟧-∙ {zero} [] [] = 0#-homo
+⟦⟧-∙ {suc n} (x ∷ V) (y ∷ W) = begin
+    ⟦ x VecR.R.* y VecR.R.+ V VecR.∙ W ⟧                  ≈⟨ +-homo (x VecR.R.* y) (V VecR.∙ W) ⟩
+    ⟦ x VecR.R.* y ⟧ S.+ ⟦ V VecR.∙ W ⟧                   ≈⟨ S.+-cong (*-homo x y) (⟦⟧-∙ V W) ⟩
+    ⟦ x ⟧ VecS.R.* ⟦ y ⟧ S.+ (map ⟦_⟧ V VecS.∙ map ⟦_⟧ W) ∎
+  where
+    open ≈-Reasoning S.setoid
 
-opaque
-  unfolding VecR.⟨ε⟩
-  ⟦⟧-⟨ε⟩ : {n : ℕ} → map ⟦_⟧ (VecR.⟨ε⟩ {n}) VecS.≊ VecS.⟨ε⟩
-  ⟦⟧-⟨ε⟩ {n} = begin
-      map ⟦_⟧ (replicate n R.0#)  ≡⟨ map-replicate ⟦_⟧ R.0# n ⟩
-      replicate n ⟦ R.0# ⟧        ≈⟨ VecS.replicate-cong 0#-homo ⟩
-      replicate n VecS.R.0#       ∎
-    where
-      open ≈-Reasoning (VecS.Vectorₛ n)
+⟦⟧-⟨ε⟩ : {n : ℕ} → map ⟦_⟧ (VecR.⟨ε⟩ {n}) VecS.≊ VecS.⟨ε⟩
+⟦⟧-⟨ε⟩ {n} = begin
+    map ⟦_⟧ (replicate n R.0#)  ≡⟨ map-replicate ⟦_⟧ R.0# n ⟩
+    replicate n ⟦ R.0# ⟧        ≈⟨ VecS.replicate-cong 0#-homo ⟩
+    replicate n VecS.R.0#       ∎
+  where
+    open ≈-Reasoning (VecS.Vectorₛ n)
 
 opaque
   unfolding MatR.[_]_ Endo.mapₛ
@@ -154,7 +150,7 @@ opaque
       → map ⟦_⟧ (MatR.[ V ] M) VecS.≊ MatS.[ map ⟦_⟧ V ] (change M)
   ⟦⟧-[-]- {n} {m} V M = begin
       map ⟦_⟧ (map (V VecR.∙_) (M ᵀ))                 ≡⟨ map-∘ ⟦_⟧ (V VecR.∙_) (M ᵀ) ⟨
-      map (λ x → ⟦ V VecR.∙ x ⟧) (M ᵀ)                ≈⟨ PW.map⁺ (λ {x y} ≈xy → S.trans (⟦⟧-cong (VecR.∙-cong VecR.≊.refl ≈xy)) (⟦⟧-∙ V y)) MatR.≋.refl ⟩
+      map (λ x → ⟦ V VecR.∙ x ⟧) (M ᵀ)                ≈⟨ PW.map⁺ (λ {x y} ≈xy → S.trans (⟦⟧-cong (VecR.∙-cong (VecR.≊.refl {x = V}) ≈xy)) (⟦⟧-∙ V y)) MatR.≋.refl ⟩
       map (λ x → map ⟦_⟧ V VecS.∙ map ⟦_⟧ x) (M ᵀ)    ≡⟨ map-∘ ((map ⟦_⟧ V) VecS.∙_) (map ⟦_⟧) (M ᵀ) ⟩
       map ((map ⟦_⟧ V) VecS.∙_) (map (map ⟦_⟧) (M ᵀ)) ≡⟨ ≡.cong ( map ((map ⟦_⟧ V) VecS.∙_)) (Natural.α-ᵀ ⟦_⟧ M) ⟩
       map ((map ⟦_⟧ V) VecS.∙_) (map (map ⟦_⟧) M ᵀ)   ∎

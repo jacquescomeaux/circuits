@@ -1,6 +1,6 @@
 {-# OPTIONS --without-K --safe #-}
 
-module Data.Vector.Vec where
+module Data.Vector.Properties where
 
 open import Data.Fin using (Fin)
 open import Data.Nat using (ℕ; _+_)
@@ -9,6 +9,7 @@ open import Data.Vec.Relation.Binary.Pointwise.Inductive as PW using (Pointwise-
 open import Data.Vector.Raw using (R-zipWith)
 open import Function using (_∘_)
 open import Level using (Level)
+open import Relation.Binary using (Rel; Monotonic₂)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_)
 
 open Vec
@@ -87,3 +88,20 @@ zipWith-cong f≗g xs ys =
       (R-zipWith {R = _≡_} {S = _≡_} (λ { ≡.refl ≡.refl → f≗g _ _})
       (PW.refl ≡.refl)
       (PW.refl ≡.refl))
+
+zipWith-cong′
+    : {R : Rel A e}
+      {S : Rel B e}
+      {T : Rel C e}
+      {f : A → B → C}
+      {m n : ℕ}
+      {ws : Vec A m}
+      {xs : Vec A n}
+      {ys : Vec B m}
+      {zs : Vec B n}
+    → Monotonic₂ R S T f
+    → PW.Pointwise R ws xs
+    → PW.Pointwise S ys zs
+    → PW.Pointwise T (zipWith f ws ys) (zipWith f xs zs)
+zipWith-cong′ cong PW.[] PW.[] = PW.[]
+zipWith-cong′ cong (x∼y PW.∷ xs) (a∼b PW.∷ ys) = cong x∼y a∼b PW.∷ zipWith-cong′ cong xs ys

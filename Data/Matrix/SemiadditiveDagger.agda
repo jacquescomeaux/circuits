@@ -33,11 +33,11 @@ open import Data.Nat using (ℕ)
 open import Data.Product using (_,_; Σ-syntax)
 open import Data.Vec using (Vec; map; replicate; _++_)
 open import Data.Vec.Properties using (map-cong; map-const)
-open import Data.Vector.Bisemimodule R.semiring using (_∙_ ; ∙-cong)
+open import Data.Vector.Semiring R.semiring using (_∙_ ; ∙-cong)
 open import Data.Vector.Core R.setoid using (Vector; Vectorₛ; module ≊; _≊_)
 open import Data.Vector.Monoid R.+-monoid using () renaming (⟨ε⟩ to ⟨0⟩)
 open import Data.Vector.Raw using (⟨⟩)
-open import Data.Vector.Vec using (replicate-++)
+open import Data.Vector.Properties using (replicate-++)
 open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 
@@ -49,18 +49,16 @@ private
   variable
     A B C D E F : ℕ
 
-opaque
-  unfolding _∙_
-  ∙-comm : (V W : Vector A) → V ∙ W ≈ W ∙ V
-  ∙-comm [] [] = refl
-  ∙-comm (x ∷ V) (w ∷ W) = +-cong (*-comm x w) (∙-comm V W)
+∙-comm : (V W : Vector A) → V ∙ W ≈ W ∙ V
+∙-comm [] [] = refl
+∙-comm (x ∷ V) (w ∷ W) = +-cong (*-comm x w) (∙-comm V W)
 
 opaque
   unfolding _[_] [_]_ []ᵥ _∷ₕ_ _≋_ _∷ᵥ_
   [-]-ᵀ : (M : Matrix A B) (V : Vector A) →  M [ V ] ≊ [ V ] (M ᵀ)
   [-]-ᵀ [] V = ≊.sym (≊.reflexive ([-]-[]ᵥ V))
   [-]-ᵀ (M₀ ∷ M) V = begin
-      M₀ ∙ V ∷ map (_∙ V) M         ≈⟨ ∙-comm M₀ V PW.∷ (PW.map⁺ (λ {x} ≊V → trans (∙-comm x V) (∙-cong ≊.refl ≊V)) ≋.refl) ⟩
+      M₀ ∙ V ∷ map (_∙ V) M         ≈⟨ ∙-comm M₀ V PW.∷ (PW.map⁺ (λ {x} ≊V → trans (∙-comm x V) (∙-cong (≊.refl {x = V}) ≊V)) ≋.refl) ⟩
       V ∙ M₀ ∷ map (V ∙_) M         ≡⟨⟩
       map (V ∙_) (M₀ ∷ᵥ M)          ≡⟨ ≡.cong (map (V ∙_) ∘ (M₀ ∷ᵥ_)) (M ᵀᵀ) ⟨
       map (V ∙_) (M₀ ∷ᵥ M ᵀ ᵀ)      ≡⟨ ≡.cong (map (V ∙_)) (∷ₕ-ᵀ M₀ (M ᵀ)) ⟨

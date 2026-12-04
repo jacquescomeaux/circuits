@@ -7,12 +7,12 @@ module Data.Vector.Bifunctor {c : Level} where
 open import Categories.Category.Instance.Nat using (Natop)
 open import Categories.Category.Instance.Sets using (Sets)
 open import Categories.Functor.Bifunctor using (Bifunctor)
-open import Function using (_∘_)
-open import Data.Nat using (ℕ)
 open import Data.Fin using (Fin)
+open import Data.Nat using (ℕ)
 open import Data.Product using (_,_)
 open import Data.Vec using (Vec; map; tabulate; lookup)
 open import Data.Vec.Properties using (map-id; map-∘; map-cong; tabulate∘lookup; lookup∘tabulate; tabulate-cong; lookup-map; tabulate-∘)
+open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 
 naturality

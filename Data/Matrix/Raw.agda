@@ -11,7 +11,7 @@ open import Data.Vec using (_++_)
 open import Data.Vec.Properties using (map-cong; map-id; map-++; map-∘; map-const; map-replicate; zipWith-map₂; zipWith-++; zipWith-replicate)
 open import Data.Vec.Relation.Binary.Pointwise.Inductive as PW-Vec using (Pointwise; map⁺)
 open import Data.Vector.Raw as Vector using (R-zipWith)
-open import Data.Vector.Vec using (zipWith-map; replicate-++; map-zipWith; zipWith-map-map; zipWith-cong)
+open import Data.Vector.Properties using (zipWith-map; replicate-++; map-zipWith; zipWith-map-map; zipWith-cong)
 open import Function using (id; _∘_; const)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 

@@ -20,9 +20,9 @@ open import Data.Matrix.Raw as Raw using (_∷ₕ_; _∷ᵥ_; _ᵀ)
 open import Data.Matrix.Transform R using (I; [_]_)
 open import Data.Nat using (ℕ)
 open import Data.Vec.Functional using (Vector; head; tail)
-open import Data.Vector.Bisemimodule R using (_∙_)
+open import Data.Vector.Semiring R using (_∙_)
 open import Data.Vector.Monoid +-monoid using (⟨ε⟩; _⊕_)
-open import Data.Vector.Vec using (zipWith-tabulate; replicate-tabulate)
+open import Data.Vector.Properties using (zipWith-tabulate; replicate-tabulate)
 open import Function using (flip)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 open import Relation.Nullary.Decidable using (⌊⌋-map′)
@@ -49,7 +49,7 @@ opaque
   tabulate-cong {n} {m} {M} {N} M≗N = VecProp.tabulate-cong (λ j → VecProp.tabulate-cong (λ i → M≗N i j))
 
   opaque
-    unfolding I ⟨ε⟩
+    unfolding I
     tabulate-I : {n : ℕ} → tabulate identity ≡ I {n}
     tabulate-I {zero} = ≡.refl
     tabulate-I {suc n} = begin
@@ -72,11 +72,9 @@ opaque
       Vec.tabulate (λ i → head (M i)) ∷ₕ (tabulate (λ j i → M i (Fin.suc j)))   ≡⟨ ≡.cong (Vec.tabulate (λ i → head (M i)) ∷ₕ_) (tabulate-flip (λ i → tail (M i))) ⟩
       Vec.tabulate (λ i → head (M i)) ∷ₕ (tabulate (λ i j → M i (Fin.suc j))) ᵀ ∎
 
-  opaque
-    unfolding _∙_
-    tabulate-∙ : {n : ℕ} (V W : Vector Carrier n) → Vec.tabulate V ∙ Vec.tabulate W ≡ Functional.sum (λ k → V k * W k)
-    tabulate-∙ {zero} _ _ = ≡.refl
-    tabulate-∙ {suc n} V W = ≡.cong (head V * head W +_) (tabulate-∙ (tail V) (tail W))
+  tabulate-∙ : {n : ℕ} (V W : Vector Carrier n) → Vec.tabulate V ∙ Vec.tabulate W ≡ Functional.sum (λ k → V k * W k)
+  tabulate-∙ {zero} _ _ = ≡.refl
+  tabulate-∙ {suc n} V W = ≡.cong (head V * head W +_) (tabulate-∙ (tail V) (tail W))
 
   opaque
     unfolding [_]_
@@ -93,7 +91,7 @@ opaque
         Vec.tabulate (λ j → Vec.tabulate (λ i → Functional.sum (λ k → M k j * N i k))) ∎
 
   opaque
-    unfolding _[+]_ _⊕_
+    unfolding _[+]_
     tabulate-[+] : {n m : ℕ} (M N : Matrix n m) → tabulate M [+] tabulate N ≡ tabulate (M Functional.[+] N)
     tabulate-[+] M N = begin
         Vec.zipWith _⊕_ (tabulate M) (tabulate N)

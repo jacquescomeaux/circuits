@@ -33,11 +33,9 @@ private
   variable
     A B : ℕ
 
-opaque
-  unfolding _⊕_
-  ⊕-idem : (V : Vector A) → V ⊕ V ≊ V
-  ⊕-idem [] = PW.[]
-  ⊕-idem (v ∷ V) = +-idem v PW.∷ ⊕-idem V
+⊕-idem : (V : Vector A) → V ⊕ V ≊ V
+⊕-idem [] = PW.[]
+⊕-idem (v ∷ V) = +-idem v PW.∷ ⊕-idem V
 
 opaque
   unfolding _≋_ _[+]_

@@ -19,7 +19,7 @@ open import Data.Matrix.Transform R using ([_]_; _[_]; -[-]-cong; [-]--cong; -[-
 open import Data.Nat using (ℕ)
 open import Data.Vec using (Vec; map)
 open import Data.Vec.Properties using (map-id; map-∘)
-open import Data.Vector.Bisemimodule R using (_∙_; ∙-cong)
+open import Data.Vector.Semiring R using (_∙_; ∙-cong)
 open import Data.Vector.Core R.setoid using (Vector; Vectorₛ; module ≊; _≊_)
 open import Data.Vector.Monoid R.+-monoid using () renaming (⟨ε⟩ to ⟨0⟩)
 open import Function using (id)
@@ -69,7 +69,7 @@ opaque
   []-· {A} {B} {C} V M N = begin
       [ V ] (map ([_] M) N)           ≡⟨ ≡.cong (map (V ∙_)) (-[-]ᵀ N M) ⟨
       map (V ∙_) (map (N [_]) (M ᵀ))  ≡⟨ map-∘ (V ∙_) (N [_]) (M ᵀ) ⟨
-      map (λ h → V ∙ N [ h ]) (M ᵀ)   ≈⟨ PW.map⁺ (λ {W} ≋W → trans ([]-∙ V N W) (∙-cong ≊.refl (-[-]-cong N ≋W))) {xs = M ᵀ} ≋.refl ⟨
+      map (λ h → V ∙ N [ h ]) (M ᵀ)   ≈⟨ PW.map⁺ (λ {W} ≋W → trans ([]-∙ V N W) (∙-cong (≊.refl {x = V}) (-[-]-cong N ≋W))) {xs = M ᵀ} ≋.refl ⟨
       map ([ V ] N ∙_) (M ᵀ)          ∎
     where
       open ≈-Reasoning (Vectorₛ A)

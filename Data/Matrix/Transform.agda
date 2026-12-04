@@ -33,9 +33,9 @@ open import Data.Matrix.Cast R.setoid using (∥-≑)
 open import Data.Vector.Raw using (⟨⟩; ⟨⟩-++; ⟨⟩-!)
 open import Data.Vector.Core R.setoid using (Vector; Vectorₛ; module ≊; _≊_)
 open import Data.Vector.Endofunctor.Setoid using (zipWith-cong)
-open import Data.Vector.Vec using (zipWith-map; map-zipWith; zipWith-map-map)
+open import Data.Vector.Properties using (zipWith-map; map-zipWith; zipWith-map-map)
 open import Data.Vector.Monoid R.+-monoid using (_⊕_; ⊕-cong; ⊕-identityˡ; ⊕-identityʳ) renaming (⟨ε⟩ to ⟨0⟩; ⟨ε⟩-++ to ⟨0⟩-++)
-open import Data.Vector.Bisemimodule R using (_∙_; ∙-cong; ∙-zeroˡ; ∙-zeroʳ; _⟨_⟩; *-∙ˡ; ∙-distribˡ; ∙-distribʳ)
+open import Data.Vector.Semiring R using (_∙_; ∙-cong; ∙-zeroˡ; ∙-zeroʳ; _⟨_⟩; *-∙ˡ; ∙-distribˡ; ∙-distribʳ)
 
 open Vec
 open ℕ
@@ -72,17 +72,15 @@ opaque
 
     opaque
 
-      unfolding []ᵥ ⟨0⟩ _∙_
+      unfolding []ᵥ
 
       [-]-[]ₕ : (V : Vector 0) → [ V ] []ₕ ≡ ⟨0⟩ {n}
       [-]-[]ₕ {zero} [] = ≡.refl
       [-]-[]ₕ {suc A} [] = ≡.cong (0# ∷_) ([-]-[]ₕ [])
 
-    opaque
-      unfolding _⊕_
-      -[⊕] : (M : Matrix A B) (V W : Vector A) → M [ V ⊕ W ] ≊ (M [ V ]) ⊕ (M [ W ])
-      -[⊕] [] V W = PW.[]
-      -[⊕] (x ∷ M) V W = ∙-distribˡ x V W PW.∷ -[⊕] M V W
+    -[⊕] : (M : Matrix A B) (V W : Vector A) → M [ V ⊕ W ] ≊ (M [ V ]) ⊕ (M [ W ])
+    -[⊕] [] V W = PW.[]
+    -[⊕] (x ∷ M) V W = ∙-distribˡ x V W PW.∷ -[⊕] M V W
 
 opaque
 
@@ -121,12 +119,12 @@ opaque
       ((1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ I) ∥ 𝟎 ≑ 𝟎 ∥ I                           ≡⟨ ≡.cong (λ h → ((1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ I {A}) ∥ h ≑ 𝟎 ∥ I) ⟨0⟩∷ᵥ𝟎 ⟨
       ((1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ I {A}) ∥ (⟨0⟩ ∷ 𝟎) ≑ 𝟎 ∥ I               ≡⟨ ≡.cong (λ h → h ≑ 𝟎 ∥ I {B}) (∷ᵥ-∥ (1# ∷ ⟨0⟩) ⟨0⟩ (⟨0⟩ ∷ₕ I) 𝟎) ⟨
       ((1# ∷ ⟨0⟩ {A}) ++ ⟨0⟩) ∷ ((⟨0⟩ ∷ₕ I {A}) ∥ 𝟎) ≑ 𝟎 ∥ I        ≡⟨ ≡.cong (λ h → ((1# ∷ ⟨0⟩ {A}) ++ ⟨0⟩ {B}) ∷ h ≑ 𝟎 ∥ (I {B})) (∷ₕ-∥ ⟨0⟩ I 𝟎) ⟨
-      (1# ∷ ⟨0⟩ {A} ++ ⟨0⟩) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ 𝟎 ∥ I          ≡⟨ ≡.cong (λ h → (1# ∷ h) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ 𝟎 ∥ I) ⟨0⟩-++ ⟩
+      (1# ∷ ⟨0⟩ {A} ++ ⟨0⟩) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ 𝟎 ∥ I          ≡⟨ ≡.cong (λ h → (1# ∷ h) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ 𝟎 ∥ I) (⟨0⟩-++ {A} {B}) ⟩
       (1# ∷ ⟨0⟩) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ 𝟎 ∥ I {B}                 ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ h ∥ I {B}) ⟨0⟩∷ₕ𝟎 ⟨
       (1# ∷ ⟨0⟩) ∷ (⟨0⟩ ∷ₕ (I {A} ∥ 𝟎)) ≑ (⟨0⟩ ∷ₕ 𝟎) ∥ I {B}        ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ h ≑ (⟨0⟩ ∷ₕ 𝟎) ∥ I {B}) (∷ₕ-∥ ⟨0⟩ I 𝟎) ⟩
       (1# ∷ ⟨0⟩) ∷ ((⟨0⟩ ∷ₕ I {A}) ∥ 𝟎) ≑ (⟨0⟩ ∷ₕ 𝟎) ∥ I {B}        ≡⟨ ≡.cong ((1# ∷ ⟨0⟩) ∷_) (∥-≑ (⟨0⟩ ∷ₕ I) 𝟎 (⟨0⟩ ∷ₕ 𝟎) I) ⟩
       (1# ∷ ⟨0⟩) ∷ ((⟨0⟩ ∷ₕ I {A}) ≑ (⟨0⟩ ∷ₕ 𝟎)) ∥ (𝟎 ≑ I {B})      ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ (h ∥ (𝟎 ≑ I {B}))) (∷ₕ-≑ ⟨0⟩ ⟨0⟩ I 𝟎) ⟨
-      (1# ∷ ⟨0⟩) ∷ ((⟨0⟩ {A} ++ ⟨0⟩) ∷ₕ (I {A} ≑ 𝟎)) ∥ (𝟎 ≑ I {B})  ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ (h ∷ₕ (I {A} ≑ 𝟎)) ∥ (𝟎 ≑ I)) ⟨0⟩-++ ⟩
+      (1# ∷ ⟨0⟩) ∷ ((⟨0⟩ {A} ++ ⟨0⟩) ∷ₕ (I {A} ≑ 𝟎)) ∥ (𝟎 ≑ I {B})  ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ (h ∷ₕ (I {A} ≑ 𝟎)) ∥ (𝟎 ≑ I)) (⟨0⟩-++ {A} {B}) ⟩
       (1# ∷ ⟨0⟩) ∷ (⟨0⟩ ∷ₕ (I {A} ≑ 𝟎)) ∥ (𝟎 ≑ I {B})               ≡⟨ ≡.cong ((1# ∷ ⟨0⟩) ∷_) (∷ₕ-∥ ⟨0⟩ (I ≑ 𝟎) (𝟎 ≑ I)) ⟨
       (1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ ((I {A} ≑ 𝟎) ∥ (𝟎 ≑ I {B}))               ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ h) (∥-≑ I 𝟎 𝟎 I) ⟨
       (1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ (I {A} ∥ 𝟎 ≑ 𝟎 ∥ I {B})                   ≡⟨ ≡.cong (λ h → (1# ∷ ⟨0⟩) ∷ ⟨0⟩ ∷ₕ h) I-∥-≑ ⟩
@@ -146,7 +144,7 @@ opaque
       open ≡-Reasoning
 
 opaque
-  unfolding [_]_ _[_] []ₕ _∙_ _∷ₕ_ _⟨_⟩
+  unfolding [_]_ _[_] []ₕ _∷ₕ_
 
   []-∙ : (V : Vector m) (M : Matrix n m) (W : Vector n) → [ V ] M ∙ W ≈ V ∙ M [ W ]
   []-∙ {n = n} [] M@[] W = begin
@@ -166,7 +164,7 @@ opaque
       open ≈-Reasoning setoid
 
 opaque
-  unfolding [_]_ I _∙_ ⟨0⟩ []ᵥ
+  unfolding [_]_ I []ᵥ
   [-]I : {n : ℕ} (V : Vector n) → [ V ] I ≊ V
   [-]I {zero} [] = ≊.refl
   [-]I {suc n} (x ∷ V) = begin
@@ -184,7 +182,7 @@ opaque
       open ≈-Reasoning (Vectorₛ (suc n))
 
 opaque
-  unfolding I _[_] _∙_ _≋_ _∷ₕ_ ⟨0⟩
+  unfolding I _[_] _≋_ _∷ₕ_
   I[-] : {n : ℕ} (V : Vector n) → I [ V ] ≊ V
   I[-] {zero} [] = PW.[]
   I[-] {suc n} (x ∷ V) = hd PW.∷ tl
@@ -259,56 +257,48 @@ opaque
       → (M ≑ N) [ V ] ≡ M [ V ] ++ N [ V ]
   ≑--[-] V M N = map-++ (_∙ V) M N
 
+∙-++ : (W Y : Vector A) (X Z : Vector B) → (W ++ X) ∙ (Y ++ Z) ≈ W ∙ Y + X ∙ Z
+∙-++ [] [] X Z = sym (+-identityˡ (X ∙ Z))
+∙-++ (w ∷ W) (y ∷ Y) X Z = begin
+    w * y + (W ++ X) ∙ (Y ++ Z) ≈⟨ +-congˡ (∙-++ W Y X Z) ⟩
+    w * y + (W ∙ Y + X ∙ Z)     ≈⟨ +-assoc _ _ _ ⟨
+    (w * y + W ∙ Y) + X ∙ Z     ∎
+  where
+    open ≈-Reasoning setoid
+
 opaque
-
-  unfolding _∙_
-
-  ∙-++ : (W Y : Vector A) (X Z : Vector B) → (W ++ X) ∙ (Y ++ Z) ≈ W ∙ Y + X ∙ Z
-  ∙-++ [] [] X Z = sym (+-identityˡ (X ∙ Z))
-  ∙-++ (w ∷ W) (y ∷ Y) X Z = begin
-      w * y + (W ++ X) ∙ (Y ++ Z) ≈⟨ +-congˡ (∙-++ W Y X Z) ⟩
-      w * y + (W ∙ Y + X ∙ Z)     ≈⟨ +-assoc _ _ _ ⟨
-      (w * y + W ∙ Y) + X ∙ Z     ∎
+  unfolding [_]_
+  [++]-≑
+      : (V : Vector B)
+        (W : Vector C)
+        (M : Matrix A B)
+        (N : Matrix A C)
+      → [ V ++ W ] (M ≑ N)
+      ≊ [ V ] M ⊕ [ W ] N
+  [++]-≑ {A = A} V W M N = begin
+      map ((V ++ W) ∙_) (columns (M ++ N))                          ≡⟨ ≡.cong (map ((V ++ W) ∙_)) (columns-≑ M N) ⟩
+      map ((V ++ W) ∙_) (zipWith _++_ (columns M) (columns N))      ≡⟨ map-zipWith ((V ++ W) ∙_) _++_ (columns M) (columns N) ⟩
+      zipWith (λ x y → (V ++ W) ∙ (x ++ y)) (columns M) (columns N) ≈⟨ zipWith-cong A R.setoid (λ x y → ∙-++ V x W y) (columns M) (columns N) ⟩
+      zipWith (λ x y → V ∙ x + W ∙ y) (columns M) (columns N)       ≡⟨ zipWith-map-map (V ∙_) (W ∙_) _+_ (columns M) (columns N) ⟩
+      zipWith _+_ (map (V ∙_) (columns M)) (map (W ∙_) (columns N)) ∎
     where
-      open ≈-Reasoning setoid
+      open ≈-Reasoning (Vectorₛ A)
+
+opaque
+  unfolding _[_]
+  ∥-[++]
+      : (V : Vector A)
+        (W : Vector B)
+        (M : Matrix A C)
+        (N : Matrix B C)
+      → (M ∥ N) [ V ++ W ]
+      ≊ M [ V ] ⊕ N [ W ]
+  ∥-[++] {A} {B} {zero} V W [] [] = PW.[]
+  ∥-[++] {A} {B} {suc C} V W (M₀ ∷ M) (N₀ ∷ N) = ∙-++ M₀ V N₀ W PW.∷ ∥-[++] V W M N
 
 opaque
 
-  unfolding _⊕_
-
-  opaque
-    unfolding [_]_
-    [++]-≑
-        : (V : Vector B)
-          (W : Vector C)
-          (M : Matrix A B)
-          (N : Matrix A C)
-        → [ V ++ W ] (M ≑ N)
-        ≊ [ V ] M ⊕ [ W ] N
-    [++]-≑ {A = A} V W M N = begin
-        map ((V ++ W) ∙_) (columns (M ++ N))                          ≡⟨ ≡.cong (map ((V ++ W) ∙_)) (columns-≑ M N) ⟩
-        map ((V ++ W) ∙_) (zipWith _++_ (columns M) (columns N))      ≡⟨ map-zipWith ((V ++ W) ∙_) _++_ (columns M) (columns N) ⟩
-        zipWith (λ x y → (V ++ W) ∙ (x ++ y)) (columns M) (columns N) ≈⟨ zipWith-cong A R.setoid (λ x y → ∙-++ V x W y) (columns M) (columns N) ⟩
-        zipWith (λ x y → V ∙ x + W ∙ y) (columns M) (columns N)       ≡⟨ zipWith-map-map (V ∙_) (W ∙_) _+_ (columns M) (columns N) ⟩
-        zipWith _+_ (map (V ∙_) (columns M)) (map (W ∙_) (columns N)) ∎
-      where
-        open ≈-Reasoning (Vectorₛ A)
-
-  opaque
-    unfolding _[_]
-    ∥-[++]
-        : (V : Vector A)
-          (W : Vector B)
-          (M : Matrix A C)
-          (N : Matrix B C)
-        → (M ∥ N) [ V ++ W ]
-        ≊ M [ V ] ⊕ N [ W ]
-    ∥-[++] {A} {B} {zero} V W [] [] = PW.[]
-    ∥-[++] {A} {B} {suc C} V W (M₀ ∷ M) (N₀ ∷ N) = ∙-++ M₀ V N₀ W PW.∷ ∥-[++] V W M N
-
-opaque
-
-  unfolding []ₕ []ᵥ [_]_ ⟨0⟩ _∙_
+  unfolding []ₕ []ᵥ [_]_
 
   [⟨⟩]-[]ₕ : [ ⟨⟩ ] ([]ₕ {n = A}) ≡ ⟨0⟩ {A}
   [⟨⟩]-[]ₕ {zero} = ≡.refl
@@ -316,7 +306,7 @@ opaque
 
 opaque
 
-  unfolding ⟨0⟩ []ᵥ [_]_ _∷ₕ_ 𝟎
+  unfolding []ᵥ [_]_ _∷ₕ_ 𝟎
 
   [-]-𝟎 : (V : Vector A) →  [ V ] (𝟎 {B}) ≊ ⟨0⟩
   [-]-𝟎 {A} {zero} V = ≊.reflexive (≡.cong (map (V ∙_)) 𝟎ᵀ)
@@ -329,31 +319,27 @@ opaque
       open ≈-Reasoning (Vectorₛ (suc B))
 
 opaque
-  unfolding _[_] ⟨0⟩ 𝟎
+  unfolding _[_] 𝟎
   𝟎-[-] : (V : Vector A) → (𝟎 {A} {B}) [ V ] ≊ ⟨0⟩
   𝟎-[-] {A} {zero} V = PW.[]
   𝟎-[-] {A} {suc B} V = ∙-zeroˡ V PW.∷ 𝟎-[-] V
 
 opaque
+  unfolding [_]_
+  [⟨0⟩]- : (M : Matrix A B) → [ ⟨0⟩ ] M ≊ ⟨0⟩
+  [⟨0⟩]- {zero} M rewrite []ᵥ-! M = ≊.reflexive ([-]-[]ᵥ ⟨0⟩)
+  [⟨0⟩]- {suc A} M
+    rewrite ≡.sym (head-∷-tailₕ M)
+    using M₀ ← headₕ M
+    using M ← tailₕ M = begin
+      [ ⟨0⟩ ] (M₀ ∷ₕ M)     ≡⟨ ≡.cong (map (⟨0⟩ ∙_)) (∷ₕ-ᵀ M₀ M) ⟩
+      ⟨0⟩ ∙ M₀ ∷ [ ⟨0⟩ ] M  ≈⟨ ∙-zeroˡ M₀ PW.∷ [⟨0⟩]- M ⟩
+      0# ∷ ⟨0⟩              ∎
+    where
+      open ≈-Reasoning (Vectorₛ _)
 
-  unfolding ⟨0⟩
-
-  opaque
-    unfolding [_]_
-    [⟨0⟩]- : (M : Matrix A B) → [ ⟨0⟩ ] M ≊ ⟨0⟩
-    [⟨0⟩]- {zero} M rewrite []ᵥ-! M = ≊.reflexive ([-]-[]ᵥ ⟨0⟩)
-    [⟨0⟩]- {suc A} M
-      rewrite ≡.sym (head-∷-tailₕ M)
-      using M₀ ← headₕ M
-      using M ← tailₕ M = begin
-        [ ⟨0⟩ ] (M₀ ∷ₕ M)     ≡⟨ ≡.cong (map (⟨0⟩ ∙_)) (∷ₕ-ᵀ M₀ M) ⟩
-        ⟨0⟩ ∙ M₀ ∷ [ ⟨0⟩ ] M  ≈⟨ ∙-zeroˡ M₀ PW.∷ [⟨0⟩]- M ⟩
-        0# ∷ ⟨0⟩              ∎
-      where
-        open ≈-Reasoning (Vectorₛ _)
-
-  opaque
-    unfolding _[_]
-    -[⟨0⟩] : (M : Matrix A B) → M [ ⟨0⟩ ] ≊ ⟨0⟩
-    -[⟨0⟩] {A} {B} [] = PW.[]
-    -[⟨0⟩] {A} {B} (M₀ ∷ M) = ∙-zeroʳ M₀ PW.∷ -[⟨0⟩] M
+opaque
+  unfolding _[_]
+  -[⟨0⟩] : (M : Matrix A B) → M [ ⟨0⟩ ] ≊ ⟨0⟩
+  -[⟨0⟩] {A} {B} [] = PW.[]
+  -[⟨0⟩] {A} {B} (M₀ ∷ M) = ∙-zeroʳ M₀ PW.∷ -[⟨0⟩] M

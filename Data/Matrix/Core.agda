@@ -15,7 +15,7 @@ open import Data.Nat using (ℕ; _+_)
 open import Data.Vec as Vec using (map; zipWith; head; tail; replicate)
 open import Data.Vec.Properties using (map-cong; map-id)
 open import Data.Vector.Core S using (Vector; Vectorₛ; _≊_) -- ; _++_; ⟨⟩; ⟨⟩-!)
-open import Data.Vector.Vec using (zipWith-map; replicate-++)
+open import Data.Vector.Properties using (zipWith-map; replicate-++)
 open import Function using (id)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 

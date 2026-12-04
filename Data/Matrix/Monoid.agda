@@ -35,7 +35,7 @@ opaque
 
   opaque
 
-    unfolding []ᵥ ⟨ε⟩
+    unfolding []ᵥ
 
     𝟎ᵀ : 𝟎 ᵀ ≡ 𝟎 {A} {B}
     𝟎ᵀ {zero} = ≡.refl
@@ -54,22 +54,18 @@ opaque
 
   opaque
 
-    unfolding ⟨ε⟩
+    unfolding _∷ₕ_
 
-    opaque
+    ⟨ε⟩∷ₕ𝟎 : ⟨ε⟩ ∷ₕ 𝟎 {A} {B} ≡ 𝟎
+    ⟨ε⟩∷ₕ𝟎 {A} {zero} = ≡.refl
+    ⟨ε⟩∷ₕ𝟎 {A} {suc B} = ≡.cong (⟨ε⟩ ∷_) ⟨ε⟩∷ₕ𝟎
 
-      unfolding _∷ₕ_
+  opaque
 
-      ⟨ε⟩∷ₕ𝟎 : ⟨ε⟩ ∷ₕ 𝟎 {A} {B} ≡ 𝟎
-      ⟨ε⟩∷ₕ𝟎 {A} {zero} = ≡.refl
-      ⟨ε⟩∷ₕ𝟎 {A} {suc B} = ≡.cong (⟨ε⟩ ∷_) ⟨ε⟩∷ₕ𝟎
+    unfolding _∷ᵥ_
 
-    opaque
-
-      unfolding _∷ᵥ_
-
-      ⟨ε⟩∷ᵥ𝟎 : ⟨ε⟩ ∷ᵥ 𝟎 {A} {B} ≡ 𝟎
-      ⟨ε⟩∷ᵥ𝟎 {A} {B} = ≡.refl
+    ⟨ε⟩∷ᵥ𝟎 : ⟨ε⟩ ∷ᵥ 𝟎 {A} {B} ≡ 𝟎
+    ⟨ε⟩∷ᵥ𝟎 {A} {B} = ≡.refl
 
 𝟎∥𝟎 : 𝟎 {A} {C} ∥ 𝟎 {B} {C} ≡ 𝟎
 𝟎∥𝟎 {zero} {C} rewrite []ᵥ-! (𝟎 {0} {C}) = []ᵥ-∥ 𝟎

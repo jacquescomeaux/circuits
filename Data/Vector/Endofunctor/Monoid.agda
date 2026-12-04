@@ -13,17 +13,17 @@ open import Algebra using (Monoid)
 open import Categories.Category using (Category; _[_∘_]; _[_≈_])
 open import Categories.Functor using (Functor)
 open import Category.Instance.Monoids using (Monoids; MonoidHomomorphism; mk-⇒)
-open import Data.Monoid using (toMonoid)
 open import Data.Vec.Properties using (map-replicate)
 open import Data.Vec.Relation.Binary.Pointwise.Inductive using (map⁺)
 open import Data.Vector.Core as Core using (Vector; Vectorₛ; module ≊; replicate-cong)
 open import Data.Vector.Endofunctor.Setoid as Endo using (mapₛ; zipWith-cong)
 open import Data.Vector.Monoid as Mon using (Vectorₘ; ⟨ε⟩) renaming (_⊕_ to _[_⊕_])
-open import Data.Vector.Vec using (map-zipWith; zipWith-map-map)
+open import Data.Vector.Properties using (map-zipWith; zipWith-map-map)
 open import Function using (Func; _⟶ₛ_; _⟨$⟩_)
 
 open Func
 open MonoidHomomorphism
+open Category using (id)
 
 private module _ {M N : Monoid c ℓ} (f : MonoidHomomorphism c ℓ M N) where
 
@@ -34,25 +34,21 @@ private module _ {M N : Monoid c ℓ} (f : MonoidHomomorphism c ℓ M N) where
   open Core N.setoid using (_≊_)
   open ≈-Reasoning (Vectorₛ N.setoid n)
 
-  opaque
-    unfolding _[_⊕_]
-    map-⊕
-        : (W V : Vector M.setoid n)
-        → mapₛ n (func f) ⟨$⟩ (M [ W ⊕ V ])
-        ≊ N [ mapₛ n (func f) ⟨$⟩ W ⊕ mapₛ n (func f) ⟨$⟩ V ]
-    map-⊕ W V = begin
-        Vec.map ⟦ f ⟧ (Vec.zipWith M._∙_ W V)                 ≡⟨ map-zipWith ⟦ f ⟧ M._∙_ W V ⟩
-        Vec.zipWith (λ x y → ⟦ f ⟧ (x M.∙ y)) W V             ≈⟨ zipWith-cong n N.setoid (homo f) W V ⟩
-        Vec.zipWith (λ x y → ⟦ f ⟧ x N.∙ ⟦ f ⟧ y) W V         ≡⟨ zipWith-map-map ⟦ f ⟧ ⟦ f ⟧ N._∙_ W V ⟩
-        Vec.zipWith N._∙_ (Vec.map ⟦ f ⟧ W) (Vec.map ⟦ f ⟧ V) ∎
+  map-⊕
+      : (W V : Vector M.setoid n)
+      → mapₛ n (func f) ⟨$⟩ (M [ W ⊕ V ])
+      ≊ N [ mapₛ n (func f) ⟨$⟩ W ⊕ mapₛ n (func f) ⟨$⟩ V ]
+  map-⊕ W V = begin
+      Vec.map ⟦ f ⟧ (Vec.zipWith M._∙_ W V)                 ≡⟨ map-zipWith ⟦ f ⟧ M._∙_ W V ⟩
+      Vec.zipWith (λ x y → ⟦ f ⟧ (x M.∙ y)) W V             ≈⟨ zipWith-cong n N.setoid (homo f) W V ⟩
+      Vec.zipWith (λ x y → ⟦ f ⟧ x N.∙ ⟦ f ⟧ y) W V         ≡⟨ zipWith-map-map ⟦ f ⟧ ⟦ f ⟧ N._∙_ W V ⟩
+      Vec.zipWith N._∙_ (Vec.map ⟦ f ⟧ W) (Vec.map ⟦ f ⟧ V) ∎
 
-  opaque
-    unfolding ⟨ε⟩
-    map-⟨ε⟩ : mapₛ n (func f) ⟨$⟩ (Mon.⟨ε⟩ M) ≊ Mon.⟨ε⟩ N
-    map-⟨ε⟩ = begin
-        Vec.map (to (func f)) (Vec.replicate n M.ε) ≡⟨ map-replicate (to (func f)) M.ε n ⟩
-        Vec.replicate n (func f ⟨$⟩ M.ε)            ≈⟨ replicate-cong N.setoid (ε-homo f) ⟩
-        Vec.replicate n N.ε ∎
+  map-⟨ε⟩ : mapₛ n (func f) ⟨$⟩ (Mon.⟨ε⟩ M) ≊ Mon.⟨ε⟩ N
+  map-⟨ε⟩ = begin
+      Vec.map (to (func f)) (Vec.replicate n M.ε) ≡⟨ map-replicate (to (func f)) M.ε n ⟩
+      Vec.replicate n (func f ⟨$⟩ M.ε)            ≈⟨ replicate-cong N.setoid (ε-homo f) ⟩
+      Vec.replicate n N.ε ∎
 
 mapₘ : {M N : Monoid c ℓ} → MonoidHomomorphism c ℓ M N → MonoidHomomorphism c (c ⊔ ℓ) (Vectorₘ M n) (Vectorₘ N n)
 mapₘ {M} {N} f = mk-⇒ record
@@ -67,8 +63,6 @@ mapₘ {M} {N} f = mk-⇒ record
         ; ε-homo = map-⟨ε⟩ f
         }
     }
-
-open Category using (id)
 
 abstract
 
