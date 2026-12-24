@@ -3,7 +3,7 @@
 open import Algebra using (CommutativeSemiring)
 open import Level using (Level; _⊔_)
 
-module Data.Matrix.FreeSemimodule {c ℓ : Level} (R : CommutativeSemiring c ℓ) where
+module Data.Matrix.CommutativeSemiring.FreeSemimodule {c ℓ : Level} (R : CommutativeSemiring c ℓ) where
 
 module R = CommutativeSemiring R
 
@@ -18,12 +18,13 @@ open import Categories.Object.Product using (IsProduct)
 open import Categories.Object.Terminal using (IsTerminal)
 open import Category.Cartesian.Instance.Semimodules {c} {ℓ} {c} {c ⊔ ℓ} R using (Semimodules-CC)
 open import Category.Instance.Semimodules {c} {ℓ} {c} {c ⊔ ℓ} R using (Semimodules; SemimoduleHomomorphism) renaming (_≈_ to _≈-SM_)
-open import Data.Matrix.Category R.semiring using (Mat; _·_; ·-[])
-open import Data.Matrix.Core R.setoid using (Matrix; module ≋)
+open import Data.Matrix.Semiring.Category R.semiring using (Mat; _·_; ·-[])
+open import Data.Matrix.Core R.setoid using (Matrix; module ≋; _≋_)
 open import Data.Matrix.Monoid R.+-monoid using (𝟎)
 open import Data.Matrix.Raw using (_∥_; _≑_)
-open import Data.Matrix.Semiadditive R.semiring using (Mat-CC)
-open import Data.Matrix.Transform R.semiring using (I; _[_]; -[-]-cong; -[-]-cong₁; [_]_; -[⟨0⟩]; I[-]; -[⊕]; ∥-[++]; 𝟎-[-]; ≑--[-]; I-∥-≑)
+open import Data.Matrix.Semiring.Semiadditive R.semiring using (Mat-CC)
+open import Data.Matrix.Semiring.Transform R.semiring using (I; _[_]; -[-]-cong; -[-]-cong₁; [_]_; -[⟨0⟩]; I[-]; -[⊕]; ∥-[++]; 𝟎-[-]; ≑--[-]; I-∥-≑)
+open import Data.Matrix.Typed.CMonCategory.Transform using () renaming (_[_] to _[_]′)
 open import Data.Nat as Nat using (ℕ)
 open import Data.Vec using ([]; _++_)
 open import Data.Vec using (map)
@@ -40,7 +41,7 @@ open SemimoduleHomomorphism using (⟦_⟧; ⟦⟧-cong)
 
 opaque
 
-  unfolding _[_]
+  unfolding _[_]′ _≋_
 
   -[-⟨-⟩] : {A B : ℕ} (M : Matrix A B) (r : Carrier) (V : Vector A) → M [ r ⟨ V ⟩ ] ≊ r ⟨ M [ V ] ⟩
   -[-⟨-⟩] {A} M r V = begin
@@ -97,7 +98,6 @@ Free = record
     ; homomorphism = λ {f = M} {N} V → ·-[] M N V
     ; F-resp-≈ = -[-]-cong₁
     }
-
 
 module Free-resp-⊤ where
 

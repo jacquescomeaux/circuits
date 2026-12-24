@@ -3,7 +3,7 @@
 open import Level using (Level)
 open import Algebra using (Semiring)
 
-module Data.Matrix.Convert {c ℓ : Level} (R : Semiring c ℓ) where
+module Data.Matrix.Semiring.Convert {c ℓ : Level} (R : Semiring c ℓ) where
 
 open Semiring R
 
@@ -12,17 +12,20 @@ import Data.Vec.Properties as VecProp
 
 open import Data.Bool using (if_then_else_)
 open import Data.Fin using (Fin; _≟_)
-open import Data.Matrix.Category R using (_·_)
+open import Data.Matrix.Semiring.Category R using (_·_)
 open import Data.Matrix.Core setoid using (_≋_) renaming (Matrix to Mat)
-open import Data.Matrix.Functional R as Functional using (Matrix; identity)
+open import Data.Matrix.Semiring.Functional R as Functional using (Matrix; identity)
 open import Data.Matrix.Monoid +-monoid using (_[+]_)
 open import Data.Matrix.Raw as Raw using (_∷ₕ_; _∷ᵥ_; _ᵀ)
-open import Data.Matrix.Transform R using (I; [_]_)
+open import Data.Matrix.Semiring.Transform R using (I; [_]_)
+open import Data.Matrix.Typed.Category using () renaming (_[+]_ to _[+]_′)
+open import Data.Matrix.Typed.CMonCategory.Transform using () renaming (I to I′; [_]_ to [_]_′)
 open import Data.Nat using (ℕ)
 open import Data.Vec.Functional using (Vector; head; tail)
-open import Data.Vector.Semiring R using (_∙_)
 open import Data.Vector.Monoid +-monoid using (⟨ε⟩; _⊕_)
 open import Data.Vector.Properties using (zipWith-tabulate; replicate-tabulate)
+open import Data.Vector.Semiring R using (_∙_)
+open import Data.Vector.Typed.Category using (⟨id⟩)
 open import Function using (flip)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 open import Relation.Nullary.Decidable using (⌊⌋-map′)
@@ -49,7 +52,9 @@ opaque
   tabulate-cong {n} {m} {M} {N} M≗N = VecProp.tabulate-cong (λ j → VecProp.tabulate-cong (λ i → M≗N i j))
 
   opaque
-    unfolding I
+
+    unfolding I′
+
     tabulate-I : {n : ℕ} → tabulate identity ≡ I {n}
     tabulate-I {zero} = ≡.refl
     tabulate-I {suc n} = begin
@@ -77,7 +82,7 @@ opaque
   tabulate-∙ {suc n} V W = ≡.cong (head V * head W +_) (tabulate-∙ (tail V) (tail W))
 
   opaque
-    unfolding [_]_
+    unfolding [_]_′
     tabulate-· : {A B C : ℕ} (M : Matrix B C) (N : Matrix A B) → tabulate M · tabulate N ≡ tabulate (M Functional.· N)
     tabulate-· M N = begin
         Vec.map ([_] Vec.tabulate (λ j → Vec.tabulate (λ i → N i j))) (Vec.tabulate (λ j → Vec.tabulate (λ i → M i j)))
@@ -91,7 +96,7 @@ opaque
         Vec.tabulate (λ j → Vec.tabulate (λ i → Functional.sum (λ k → M k j * N i k))) ∎
 
   opaque
-    unfolding _[+]_
+    unfolding _[+]_′
     tabulate-[+] : {n m : ℕ} (M N : Matrix n m) → tabulate M [+] tabulate N ≡ tabulate (M Functional.[+] N)
     tabulate-[+] M N = begin
         Vec.zipWith _⊕_ (tabulate M) (tabulate N)

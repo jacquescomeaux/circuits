@@ -4,7 +4,7 @@ open import Algebra using (Semiring)
 open import Category.Instance.Rigs using (RigHomomorphism)
 open import Level using (Level)
 
-module Data.Matrix.BaseChange
+module Data.Matrix.Semiring.BaseChange
     {c ℓ : Level}
     (R S : Semiring c ℓ)
     (f : RigHomomorphism R S)
@@ -13,13 +13,13 @@ module Data.Matrix.BaseChange
 module R = Semiring R
 module S = Semiring S
 
-import Data.Matrix.Category as MCat
+import Data.Matrix.Semiring.Category as MCat
 import Data.Matrix.Core as MC
 import Data.Matrix.Endofunctor as Endo
 import Data.Matrix.Monoid as MM
 import Data.Matrix.Raw as MR
-import Data.Matrix.Semiadditive as MS
-import Data.Matrix.Transform as MT
+import Data.Matrix.Semiring.Semiadditive as MS
+import Data.Matrix.Semiring.Transform as MT
 import Data.Vec.Relation.Binary.Pointwise.Inductive as PW
 import Data.Vector.Semiring as VS
 import Data.Vector.Core as VC
@@ -28,11 +28,16 @@ import Data.Vector.Endofunctor.Setoid as VecEndo
 import Data.Vector.Monoid as VM
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 
+open import Categories.Category using (Category)
 open import Categories.Functor using (Functor)
+open import Categories.Functor.Cartesian using (IsCartesianF; CartesianF)
+open import Categories.Object.Product using (IsProduct)
 open import Category.Instance.Monoids using (MonoidHomomorphism; mk-⇒)
-open import Data.Matrix.Category using (Mat)
-open import Data.Matrix.Semiadditive using (Mat-CC)
-open import Data.Matrix.Transform using (I)
+open import Data.Matrix.Semiring.Category using (Mat)
+open import Data.Matrix.Semiring.Semiadditive using (Mat-CC)
+open import Data.Matrix.Semiring.Transform using (I)
+open import Data.Matrix.Typed.Category using () renaming (𝟎 to 𝟎′)
+open import Data.Matrix.Typed.CMonCategory.Transform using () renaming (I to I′; [_]_ to [_]_′)
 open import Data.Nat using (ℕ; _+_)
 open import Data.Vec using (map; []; _∷_; zipWith; replicate)
 open import Data.Vec.Properties using (map-∘; map-replicate)
@@ -41,6 +46,7 @@ open import Data.Vector.Core S.setoid using (_≊_)
 open import Data.Vector.Core using (Vector)
 open import Data.Vector.Monoid using (⟨ε⟩)
 open import Data.Vector.Raw using (module Relation)
+open import Data.Vector.Typed.CMonCategory using (_∙_)
 open import Function using (id; Func; _⟶ₛ_; _⟨$⟩_; _∘_)
 open import Level using (0ℓ)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_)
@@ -95,7 +101,7 @@ resp = cong (Mat.₁ func)
 ⟨ε⟩-homo {A} = MonoidHomomorphism.ε-homo (MonEndo.mapₘ A {M = R.+-monoid} {S.+-monoid} (mk-⇒ +-monoidHomomorphism))
 
 opaque
-  unfolding I _∷ₕ_ Endo.mapₛ
+  unfolding I′ _∷ₕ_ Endo.mapₛ
   ident : {A : ℕ} → change (I R) MatS.≋ I S {A}
   ident {zero} = PW.[]
   ident {suc A} = (1#-homo PW.∷ ⟨ε⟩-homo) PW.∷ map-⟨ε⟩∷ₕI
@@ -115,7 +121,7 @@ opaque
           open ≈-Reasoning (MatS.Matrixₛ (suc A) A)
 
 opaque
-  unfolding MatS.𝟎 Endo.mapₛ
+  unfolding 𝟎′ Endo.mapₛ
   change-𝟎 : {A B : ℕ} → change MatR.𝟎 MatS.≋ MatS.𝟎 {A} {B}
   change-𝟎 {A} {B} = begin
       map (map ⟦_⟧) (replicate B VecR.⟨ε⟩)  ≡⟨ map-replicate (map ⟦_⟧) VecR.⟨ε⟩ B ⟩
@@ -142,7 +148,7 @@ opaque
     open ≈-Reasoning (VecS.Vectorₛ n)
 
 opaque
-  unfolding MatR.[_]_ Endo.mapₛ
+  unfolding [_]_′ Endo.mapₛ
   ⟦⟧-[-]-
       : {n m : ℕ}
         (V : VecR.Vector n)
@@ -158,7 +164,7 @@ opaque
       open ≈-Reasoning (VecS.Vectorₛ m)
 
 opaque
-  unfolding Endo.mapₛ MatR.[_]_
+  unfolding Endo.mapₛ [_]_′
   homo
       : {X Y Z : ℕ}
         {M : MatR.Matrix X Y}
@@ -176,11 +182,6 @@ ChangeBase = record
     ; F-resp-≈ = resp
     }
 
-open import Categories.Functor.Cartesian using (IsCartesianF; CartesianF)
-
-open import Categories.Object.Product using (IsProduct)
-
-open import Categories.Category using (Category)
 module _ {o ℓ e : Level} {𝒞 : Category o ℓ e} where
 
   open Category 𝒞

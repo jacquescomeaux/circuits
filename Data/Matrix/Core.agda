@@ -10,7 +10,6 @@ import Data.Vec.Relation.Binary.Pointwise.Inductive as PW
 import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 
 open import Data.Matrix.Raw as Raw using (_∥_; _≑_; _∷ᵥ_; _∷ₕ_; headₕ; tailₕ; headᵥ; tailᵥ; _ᵀ)
-open import Data.Matrix.Vec using (transpose)
 open import Data.Nat using (ℕ; _+_)
 open import Data.Vec as Vec using (map; zipWith; head; tail; replicate)
 open import Data.Vec.Properties using (map-cong; map-id)

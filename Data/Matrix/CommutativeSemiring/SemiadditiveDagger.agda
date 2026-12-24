@@ -3,7 +3,7 @@
 open import Algebra.Bundles using (CommutativeSemiring)
 open import Level using (Level; 0ℓ; _⊔_)
 
-module Data.Matrix.SemiadditiveDagger {c ℓ : Level} (R : CommutativeSemiring c ℓ) where
+module Data.Matrix.CommutativeSemiring.SemiadditiveDagger {c ℓ : Level} (R : CommutativeSemiring c ℓ) where
 
 module R = CommutativeSemiring R
 
@@ -23,21 +23,22 @@ open import Categories.Object.Terminal using (IsTerminal)
 open import Categories.Object.Zero using (Zero)
 open import Category.Dagger.Semiadditive using (SemiadditiveDagger)
 open import Category.Semiadditive using (Semiadditive)
-open import Data.Matrix.Category R.semiring using (Mat; _·_; ≑-·; ·-Iˡ; ·-Iʳ; ·-𝟎ˡ; ·-𝟎ʳ; ·-∥; ∥-·-≑; ·-resp-≋; ·-assoc)
+open import Data.Matrix.Semiring.Category R.semiring using (Mat; _·_; ≑-·; ·-Iˡ; ·-Iʳ; ·-𝟎ˡ; ·-𝟎ʳ; ·-∥; ∥-·-≑; ·-resp-≋; ·-assoc)
 open import Data.Matrix.Core R.setoid using (Matrix; Matrixₛ; _≋_; module ≋; ∥-cong; ≑-cong; ᵀ-cong)
 open import Data.Matrix.Monoid R.+-monoid using (𝟎; 𝟎ᵀ; 𝟎≑𝟎; 𝟎∥𝟎; _[+]_; [+]-cong; [+]-𝟎ˡ; [+]-𝟎ʳ)
 open import Data.Matrix.Raw using (_ᵀ; _ᵀᵀ; []ᵥ; []ᵥ-∥; []ₕ; []ₕ-!; []ₕ-≑; _∷ᵥ_; _∷ₕ_; ∷ᵥ-ᵀ; _∥_; _≑_; ∷ₕ-ᵀ; ∷ₕ-≑; []ᵥ-ᵀ; head-∷-tailₕ; headₕ; tailₕ; ∷ₕ-∥; ∷ᵥ-≑; []ᵥ-!)
-open import Data.Matrix.Semiadditive R.semiring using (Mat-Semiadditive)
-open import Data.Matrix.Transform R.semiring using (I; Iᵀ; [_]_; _[_]; -[-]ᵀ; [-]--cong; [-]-[]ᵥ; [⟨⟩]-[]ₕ)
+open import Data.Matrix.Semiring.Semiadditive R.semiring using (Mat-Semiadditive)
+open import Data.Matrix.Semiring.Transform R.semiring using (I; Iᵀ; [_]_; _[_]; -[-]ᵀ; [-]--cong; [-]-[]ᵥ; [⟨⟩]-[]ₕ)
+open import Data.Matrix.Typed.CMonCategory.Transform using () renaming (_[_] to _[_]′)
 open import Data.Nat using (ℕ)
 open import Data.Product using (_,_; Σ-syntax)
 open import Data.Vec using (Vec; map; replicate; _++_)
 open import Data.Vec.Properties using (map-cong; map-const)
-open import Data.Vector.Semiring R.semiring using (_∙_ ; ∙-cong)
 open import Data.Vector.Core R.setoid using (Vector; Vectorₛ; module ≊; _≊_)
 open import Data.Vector.Monoid R.+-monoid using () renaming (⟨ε⟩ to ⟨0⟩)
-open import Data.Vector.Raw using (⟨⟩)
 open import Data.Vector.Properties using (replicate-++)
+open import Data.Vector.Raw using (⟨⟩)
+open import Data.Vector.Semiring R.semiring using (_∙_ ; ∙-cong)
 open import Function using (_∘_)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_; module ≡-Reasoning)
 
@@ -54,7 +55,7 @@ private
 ∙-comm (x ∷ V) (w ∷ W) = +-cong (*-comm x w) (∙-comm V W)
 
 opaque
-  unfolding _[_] [_]_ []ᵥ _∷ₕ_ _≋_ _∷ᵥ_
+  unfolding _[_]′ _≋_
   [-]-ᵀ : (M : Matrix A B) (V : Vector A) →  M [ V ] ≊ [ V ] (M ᵀ)
   [-]-ᵀ [] V = ≊.sym (≊.reflexive ([-]-[]ᵥ V))
   [-]-ᵀ (M₀ ∷ M) V = begin
@@ -67,7 +68,7 @@ opaque
       open ≈-Reasoning (Vectorₛ _)
 
 opaque
-  unfolding []ᵥ _∷ₕ_ _∷ᵥ_ _≋_
+  unfolding _≋_
   ·-ᵀ
       : {A B C : ℕ}
         (M : Matrix A B)
@@ -87,13 +88,11 @@ opaque
     where
       open ≈-Reasoning (Matrixₛ (suc C) A)
 
-opaque
-  unfolding _≋_
-  ᵀ-involutive : (M : Matrix A B) → (M ᵀ) ᵀ ≋ M
-  ᵀ-involutive M = ≋.reflexive (M ᵀᵀ)
+ᵀ-involutive : (M : Matrix A B) → (M ᵀ) ᵀ ≋ M
+ᵀ-involutive M = ≋.reflexive (M ᵀᵀ)
 
 opaque
-  unfolding _∥_ _≑_ _∷ₕ_
+  unfolding _∥_
   ∥-ᵀ : (M : Matrix A C) (N : Matrix B C) → (M ∥ N) ᵀ ≡ M ᵀ ≑ N ᵀ
   ∥-ᵀ {A} {zero} {B} [] [] = ≡.sym (replicate-++ A B [])
   ∥-ᵀ (M₀ ∷ M) (N₀ ∷ N) = begin

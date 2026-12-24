@@ -3,7 +3,7 @@
 open import Algebra using (Idempotent; CommutativeSemiring)
 open import Level using (Level)
 
-module Data.Matrix.Dagger-2-Poset
+module Data.Matrix.CommutativeSemiring.Idempotent
     {c ℓ : Level}
     (R : CommutativeSemiring c ℓ)
     (let module R = CommutativeSemiring R)
@@ -15,12 +15,13 @@ import Relation.Binary.Reasoning.Setoid as ≈-Reasoning
 
 open import Category.Dagger.2-Poset using (Dagger-2-Poset)
 open import Category.Dagger.Semiadditive using (IdempotentSemiadditiveDagger)
-open import Data.Matrix.Category R.semiring using (Mat; _·_; ·-Iˡ; ·-Iʳ; ·-resp-≋; ·-assoc; ∥-·-≑; ·-∥; ·-𝟎ʳ; ≑-·)
+open import Data.Matrix.Semiring.Category R.semiring using (Mat; _·_; ·-Iˡ; ·-Iʳ; ·-resp-≋; ·-assoc; ∥-·-≑; ·-∥; ·-𝟎ʳ; ≑-·)
 open import Data.Matrix.Core R.setoid using (Matrix; Matrixₛ; _≋_; module ≋; ∥-cong; ≑-cong)
 open import Data.Matrix.Monoid R.+-monoid using (𝟎; _[+]_; [+]-cong; [+]-𝟎ˡ; [+]-𝟎ʳ)
+open import Data.Matrix.Typed.Category using () renaming (_[+]_ to _[+]_′)
 open import Data.Matrix.Raw using (_∥_; _≑_; _ᵀ)
-open import Data.Matrix.SemiadditiveDagger R using (∥-ᵀ; Mat-SemiadditiveDagger)
-open import Data.Matrix.Transform R.semiring using (I; Iᵀ)
+open import Data.Matrix.CommutativeSemiring.SemiadditiveDagger R using (∥-ᵀ; Mat-SemiadditiveDagger)
+open import Data.Matrix.Semiring.Transform R.semiring using (I; Iᵀ)
 open import Data.Nat using (ℕ)
 open import Data.Vec using (Vec)
 open import Data.Vector.Core R.setoid using (Vector; _≊_)
@@ -38,7 +39,7 @@ private
 ⊕-idem (v ∷ V) = +-idem v PW.∷ ⊕-idem V
 
 opaque
-  unfolding _≋_ _[+]_
+  unfolding _[+]_′
   [+]-idem : (M : Matrix A B) → M [+] M ≋ M
   [+]-idem [] = PW.[]
   [+]-idem (M₀ ∷ M) = ⊕-idem M₀ PW.∷ [+]-idem M

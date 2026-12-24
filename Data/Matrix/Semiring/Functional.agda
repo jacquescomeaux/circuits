@@ -3,7 +3,7 @@
 open import Level using (Level)
 open import Algebra using (Semiring)
 
-module Data.Matrix.Functional {c ℓ : Level} (R : Semiring c ℓ) where
+module Data.Matrix.Semiring.Functional {c ℓ : Level} (R : Semiring c ℓ) where
 
 open import Data.Bool using (if_then_else_)
 open import Data.Fin using (Fin; _≟_)
